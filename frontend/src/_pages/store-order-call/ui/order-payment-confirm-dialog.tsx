@@ -7,6 +7,8 @@ import { DialogContent, DialogTitle } from "@/shared/ui/dialog";
 import { ReadyOrderItemRow } from "./ready-order-item-row";
 import { formatYen } from "@/shared/lib/formatYen";
 import { ActionButton } from "@/shared/ui/action-button";
+import { isDemoMode } from "@/shared/config";
+import { updateDemoOrderQueries } from "../model/update-demo-order-queries";
 
 type OrderPaymentConfirmDialogProps = {
   order: Order;
@@ -20,6 +22,15 @@ export function OrderPaymentConfirmDialog({
   const mutation = useMutation({
     mutationFn: updateOrder,
     onSuccess: async (updatedOrder) => {
+      if (isDemoMode()) {
+        await updateDemoOrderQueries({
+          previousStatus: order.status,
+          queryClient,
+          updatedOrder,
+        });
+        return;
+      }
+
       const readyKey = storeOrdersKey(updatedOrder.storeId, [
         OrderStatus.Ready,
       ]);

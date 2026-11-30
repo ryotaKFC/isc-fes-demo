@@ -4,7 +4,7 @@ import { createQueryClient } from "@/shared/api";
 import { MenuInfo } from "./menu-info";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { notFound } from "next/navigation";
-import { fetchCartQueryOptions } from "@/entities/cart";
+import { prefetchCartQuery } from "@/entities/cart";
 import { MenuOrderForm } from "./menu-order-form";
 import { storeDetailQueryOptions } from "@/entities/store";
 import { cn } from "@/shared/lib/utils";
@@ -23,7 +23,7 @@ export async function GuestMenuDetailView({
   const [menus] = await Promise.all([
     queryClient.fetchQuery(storeMenusQueryOptions(storeId)),
     queryClient.prefetchQuery(storeDetailQueryOptions(storeId)),
-    queryClient.prefetchQuery(fetchCartQueryOptions(storeId)),
+    prefetchCartQuery(queryClient, storeId),
     queryClient.prefetchQuery(menuToppingsQueryOptions({ storeId, menuId })),
   ]);
 

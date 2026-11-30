@@ -9,6 +9,8 @@ import {
   DialogTitle,
 } from "@/shared/ui/dialog";
 import { ActionButton } from "@/shared/ui/action-button";
+import { isDemoMode } from "@/shared/config";
+import { updateDemoOrderQueries } from "../model/update-demo-order-queries";
 
 type OrderCancelConfirmDialogProps = {
   order: Order;
@@ -22,6 +24,15 @@ export function OrderCancelConfirmDialog({
   const mutation = useMutation({
     mutationFn: updateOrder,
     onSuccess: async (updatedOrder) => {
+      if (isDemoMode()) {
+        await updateDemoOrderQueries({
+          previousStatus: order.status,
+          queryClient,
+          updatedOrder,
+        });
+        return;
+      }
+
       const readyKey = storeOrdersKey(updatedOrder.storeId, [
         OrderStatus.Ready,
       ]);
