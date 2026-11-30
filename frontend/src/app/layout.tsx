@@ -5,6 +5,7 @@ import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { AppQuestionnaireProvider } from "@/widgets/app-questionnaire";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "@/shared/ui/toast";
+import { isDemoMode } from "@/shared/config";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -36,7 +37,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <QueryProvider>
-        <AppQuestionnaireProvider>
+        <AppQuestionnaireProvider disabled={isDemoMode()}>
           <body className="flex min-h-full flex-col">
             <Toaster>
               <NuqsAdapter>{children}</NuqsAdapter>

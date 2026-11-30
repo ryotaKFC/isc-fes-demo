@@ -169,8 +169,13 @@ it("対象APIはデモモードでHTTPクライアントを呼ばずに結果を
       toppingId: topping.id,
     }),
     uploadImage(image),
-    createReview({ rating: 5, trigger: "demo" }),
   ]);
 
   expect(mocks.createApiClient).not.toHaveBeenCalled();
+});
+
+it("レビュー送信をデモAPIの対象に含めない", async () => {
+  await expect(createReview({ rating: 5, trigger: "demo" })).rejects.toThrow(
+    "デモモードでAPIクライアントが呼ばれました",
+  );
 });

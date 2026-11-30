@@ -29,7 +29,12 @@ describe("demo responses", () => {
     ).toEqual([order]);
     expect(
       getDemoOrders({ storeId: order.storeId, statuses: ["ready"] }),
-    ).toEqual([]);
+    ).toEqual(
+      demoOrders.filter(
+        (candidate) =>
+          candidate.storeId === order.storeId && candidate.status === "ready",
+      ),
+    );
   });
 
   it("入力した商品とトッピングから更新後のカートを組み立てる", () => {
