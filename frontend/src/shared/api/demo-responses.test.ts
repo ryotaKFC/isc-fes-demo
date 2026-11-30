@@ -14,9 +14,16 @@ import {
 } from "./fixtures";
 
 describe("demo responses", () => {
-  it("店舗と状態で注文を絞り込む", () => {
+  it("店舗と状態で注文を絞り込み、未指定なら全注文を返す", () => {
     const order = demoOrders[0]!;
 
+    expect(getDemoOrders()).toEqual(demoOrders);
+    expect(getDemoOrders({ statuses: ["completed", "cancelled"] })).toEqual(
+      demoOrders.filter(
+        (candidate) =>
+          candidate.status === "completed" || candidate.status === "cancelled",
+      ),
+    );
     expect(
       getDemoOrders({ storeId: order.storeId, statuses: ["pending"] }),
     ).toEqual([order]);

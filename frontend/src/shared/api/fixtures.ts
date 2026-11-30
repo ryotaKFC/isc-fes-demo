@@ -153,6 +153,18 @@ const takoyaki: components["schemas"]["Menu"] = {
   updatedAt: createdAt,
 };
 
+const frankfurter: components["schemas"]["Menu"] = {
+  id: "00000000-0000-4000-8000-000000000205",
+  storeId: wienerStore.id,
+  name: "ウインナァァーーー！",
+  description: "焼きたてのフランクフルトです。",
+  unitPrice: 200,
+  imageUrl: "/mock/wiener-stand/menus/frankfurter.jpg",
+  soldOut: false,
+  createdAt,
+  updatedAt: createdAt,
+};
+
 export const demoMenus: components["schemas"]["Menu"][] = [
   pancakes,
   {
@@ -178,17 +190,7 @@ export const demoMenus: components["schemas"]["Menu"][] = [
     createdAt,
     updatedAt: createdAt,
   },
-  {
-    id: "00000000-0000-4000-8000-000000000205",
-    storeId: wienerStore.id,
-    name: "ウインナァァーーー！",
-    description: "焼きたてのフランクフルトです。",
-    unitPrice: 200,
-    imageUrl: "/mock/wiener-stand/menus/frankfurter.jpg",
-    soldOut: false,
-    createdAt,
-    updatedAt: createdAt,
-  },
+  frankfurter,
   {
     id: "00000000-0000-4000-8000-000000000206",
     storeId: wienerStore.id,
@@ -266,7 +268,11 @@ export const demoCarts: components["schemas"]["Cart"][] = demoStores.map(
   }),
 );
 
-// 初期表示用の2注文。5秒後のスナップショットと更新処理は後続手順で追加する。
+const demoOrderReadyAt = "2026-10-24T10:05:00+09:00";
+const demoOrderCompletedAt = "2026-10-24T10:10:00+09:00";
+const demoOrderCancelledAt = "2026-10-24T10:20:00+09:00";
+
+// ホームと注文履歴で全ての注文状態を確認できるようにする。
 export const demoOrders: components["schemas"]["Order"][] = [
   {
     id: "00000000-0000-4000-8000-000000000501",
@@ -305,10 +311,10 @@ export const demoOrders: components["schemas"]["Order"][] = [
     storeId: takoyakiStore.id,
     storeName: takoyakiStore.name,
     roomName: takoyakiStore.room,
-    status: "pending",
+    status: "ready",
     totalAmount: takoyaki.unitPrice,
     displayNumber: 2,
-    version: 1,
+    version: 2,
     items: [
       {
         id: "00000000-0000-4000-8000-000000000602",
@@ -319,10 +325,60 @@ export const demoOrders: components["schemas"]["Order"][] = [
         toppings: [],
       },
     ],
-    readyAt: null,
+    readyAt: demoOrderReadyAt,
     completedAt: null,
     cancelledAt: null,
     createdAt,
-    updatedAt: createdAt,
+    updatedAt: demoOrderReadyAt,
+  },
+  {
+    id: "00000000-0000-4000-8000-000000000503",
+    storeId: wienerStore.id,
+    storeName: wienerStore.name,
+    roomName: wienerStore.room,
+    status: "completed",
+    totalAmount: frankfurter.unitPrice,
+    displayNumber: 3,
+    version: 3,
+    items: [
+      {
+        id: "00000000-0000-4000-8000-000000000603",
+        menuId: frankfurter.id,
+        menuName: frankfurter.name,
+        unitPrice: frankfurter.unitPrice,
+        quantity: 1,
+        toppings: [],
+      },
+    ],
+    readyAt: demoOrderReadyAt,
+    completedAt: demoOrderCompletedAt,
+    cancelledAt: null,
+    createdAt,
+    updatedAt: demoOrderCompletedAt,
+  },
+  {
+    id: "00000000-0000-4000-8000-000000000504",
+    storeId: pancakeStore.id,
+    storeName: pancakeStore.name,
+    roomName: pancakeStore.room,
+    status: "cancelled",
+    totalAmount: pancakes.unitPrice,
+    displayNumber: 4,
+    version: 3,
+    items: [
+      {
+        id: "00000000-0000-4000-8000-000000000604",
+        menuId: pancakes.id,
+        menuName: pancakes.name,
+        unitPrice: pancakes.unitPrice,
+        quantity: 1,
+        toppings: [],
+      },
+    ],
+    readyAt: demoOrderReadyAt,
+    completedAt: null,
+    cancelledAt: demoOrderCancelledAt,
+    createdAt,
+    updatedAt: demoOrderCancelledAt,
   },
 ];
