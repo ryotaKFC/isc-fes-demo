@@ -94,7 +94,7 @@ export async function GuestStoreDetailView({
               </section>
             </div>
 
-            <MenuList storeId={storeId} />
+            <MenuList storeId={storeId} orderEnabled={store.orderEnabled} />
 
             <section className="flex flex-col items-center gap-8 px-6 pt-8 pb-16">
               <HeadingCard className="px-14 py-2">マップ</HeadingCard>
