@@ -13,9 +13,10 @@ import { AppLink } from "@/shared/ui/app-link";
 
 type MenuListProps = {
   storeId: string;
+  orderEnabled: boolean;
 };
 
-export function MenuList({ storeId }: MenuListProps) {
+export function MenuList({ storeId, orderEnabled }: MenuListProps) {
   const { data: menus } = useSuspenseQuery(storeMenusQueryOptions(storeId));
 
   if (menus.length === 0) {
@@ -29,7 +30,12 @@ export function MenuList({ storeId }: MenuListProps) {
       {/* NOTE: カードを2列表示には画面幅428px必要で、ほとんどのスマホだと1列になってしまうかもなので、メニューカードを可変にして最小2列を維持 */}
       <div className="grid grid-cols-[repeat(2,minmax(0,11.375rem))] justify-center gap-4 md:grid-cols-[repeat(auto-fit,11.375rem)]">
         {menus.map((menu) => (
-          <MenuCard key={menu.id} storeId={storeId} menu={menu} />
+          <MenuCard
+            key={menu.id}
+            storeId={storeId}
+            menu={menu}
+            orderEnabled={orderEnabled}
+          />
         ))}
       </div>
     </section>
@@ -39,15 +45,16 @@ export function MenuList({ storeId }: MenuListProps) {
 type MenuCardProps = {
   storeId: string;
   menu: Menu;
+  orderEnabled: boolean;
 };
 
-function MenuCard({ menu, storeId }: MenuCardProps) {
+function MenuCard({ menu, storeId, orderEnabled }: MenuCardProps) {
   return (
     <div className="relative">
       <AppLink
         href={guestMenuDetailUrl(storeId, menu.id)}
         key={menu.id}
-        disabled={menu.soldOut}
+        disabled={menu.soldOut || !orderEnabled}
       >
         <Card className="shadow-primary border-foreground space-y-2 rounded-sm border px-4 py-6 shadow-[4px_4px_0]">
           <AspectRatioImage
