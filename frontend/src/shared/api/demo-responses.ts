@@ -2,6 +2,7 @@ import type { components } from "./schema";
 import {
   demoAllergens,
   demoCarts,
+  demoGuestOrders,
   demoMenuToppings,
   demoMenus,
   demoOrders,
@@ -57,7 +58,18 @@ type DemoOrderFilter = {
 };
 
 export function getDemoOrders({ storeId, statuses }: DemoOrderFilter = {}) {
-  return demoOrders.filter((order) => {
+  return filterDemoOrders(demoOrders, { storeId, statuses });
+}
+
+export function getDemoGuestOrders(statuses?: DemoOrderFilter["statuses"]) {
+  return filterDemoOrders(demoGuestOrders, { statuses });
+}
+
+function filterDemoOrders(
+  orders: components["schemas"]["Order"][],
+  { storeId, statuses }: DemoOrderFilter,
+) {
+  return orders.filter((order) => {
     if (storeId !== undefined && order.storeId !== storeId) {
       return false;
     }

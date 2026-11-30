@@ -15,6 +15,7 @@ import {
   demoAccount,
   demoAllergens,
   demoCarts,
+  demoGuestOrders,
   demoMenus,
   demoMenuToppings,
   demoOrders,
@@ -84,10 +85,12 @@ describe("デモ用fixture", () => {
 
     for (const store of demoStores) {
       expect(demoRooms).toContain(store.room);
+      expect(demoMenus.some((menu) => menu.storeId === store.id)).toBe(true);
       for (const allergen of store.allergens) {
         expect(demoAllergens).toContainEqual(allergen);
       }
     }
+    expect(new Set(demoRooms).size).toBe(demoRooms.length);
 
     for (const record of [
       ...demoMenus,
@@ -142,7 +145,7 @@ describe("デモ用fixture", () => {
       ...store
     } of demoStoreApplications) {
       expect(store.reviewStatus).toBe(StoreReviewStatus.Pending);
-      expect(demoStores).toContainEqual(store);
+      expect(demoStores).not.toContainEqual(store);
     }
 
     for (const store of demoStores) {
@@ -201,10 +204,21 @@ describe("デモ用fixture", () => {
   });
 
   it("全ステータスの注文があり、明細・金額・日時が整合する", () => {
-    expect(demoOrders).toHaveLength(4);
     expect(new Set(demoOrders.map((order) => order.status))).toEqual(
       new Set(Object.values(OrderStatus)),
     );
+    for (const store of demoStores) {
+      const storeOrders = demoOrders.filter(
+        (order) => order.storeId === store.id,
+      );
+      expect(
+        storeOrders.some((order) => order.status === OrderStatus.Pending),
+      ).toBe(true);
+      expect(
+        storeOrders.some((order) => order.status === OrderStatus.Ready),
+      ).toBe(true);
+    }
+
     for (const order of demoOrders) {
       expect(demoStores).toContainEqual(
         expect.objectContaining({
@@ -212,7 +226,6 @@ describe("デモ用fixture", () => {
           name: order.storeName,
           room: order.roomName,
           reviewStatus: StoreReviewStatus.Approved,
-          orderEnabled: true,
         }),
       );
       for (const item of order.items) {
@@ -280,10 +293,28 @@ describe("デモ用fixture", () => {
     const cancelledOrder = demoOrders.find(
       (order) => order.status === OrderStatus.Cancelled,
     )!;
-    expect(cancelledOrder).toMatchObject({ version: 3, completedAt: null });
+    expect(cancelledOrder).toMatchObject({
+      version: 2,
+      readyAt: null,
+      completedAt: null,
+    });
     expect(cancelledOrder.cancelledAt).toBe(cancelledOrder.updatedAt);
-    expect(Date.parse(cancelledOrder.cancelledAt!)).toBeGreaterThanOrEqual(
-      Date.parse(cancelledOrder.readyAt!) + 15 * 60 * 1_000,
+    expect(Date.parse(cancelledOrder.cancelledAt!)).toBeGreaterThan(
+      Date.parse(cancelledOrder.createdAt),
+    );
+  });
+
+  it("固定ゲストのホームには進行中の注文が2件だけ表示される", () => {
+    expect(demoGuestOrders).toHaveLength(4);
+    expect(
+      demoGuestOrders.filter(
+        (order) =>
+          order.status === OrderStatus.Pending ||
+          order.status === OrderStatus.Ready,
+      ),
+    ).toHaveLength(2);
+    expect(demoGuestOrders.every((order) => demoOrders.includes(order))).toBe(
+      true,
     );
   });
 });

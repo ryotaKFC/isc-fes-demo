@@ -24,40 +24,49 @@ const QuestionnaireContext = createContext<QuestionnaireContextValue | null>(
 
 type AppQuestionnaireProviderProps = {
   children: React.ReactNode;
+  disabled?: boolean;
 };
 
 export function AppQuestionnaireProvider({
   children,
+  disabled = false,
 }: AppQuestionnaireProviderProps) {
   const [activeTrigger, setActiveTrigger] =
     useState<QuestionnaireTrigger | null>(null);
 
-  const requestQuestionnaire = useCallback((trigger: QuestionnaireTrigger) => {
-    const pendingTrigger = readPendingQuestionnaireTrigger();
+  const requestQuestionnaire = useCallback(
+    (trigger: QuestionnaireTrigger) => {
+      if (disabled) {
+        return;
+      }
 
-    if (pendingTrigger !== null) {
-      setActiveTrigger(pendingTrigger);
-      return;
-    }
+      const pendingTrigger = readPendingQuestionnaireTrigger();
 
-    const shouldOpen = shouldOpenQuestionnaire({
-      trigger,
-      lastReviewedAt: readLastReviewedAt(),
-      now: Temporal.Now.instant(),
-      randomValue: Math.random(),
-    });
+      if (pendingTrigger !== null) {
+        setActiveTrigger(pendingTrigger);
+        return;
+      }
 
-    if (!shouldOpen) {
-      return;
-    }
+      const shouldOpen = shouldOpenQuestionnaire({
+        trigger,
+        lastReviewedAt: readLastReviewedAt(),
+        now: Temporal.Now.instant(),
+        randomValue: Math.random(),
+      });
 
-    // localStorageが使えない環境ならアンケートを開かない
-    if (!storePendingQuestionnaireTrigger(trigger)) {
-      return;
-    }
+      if (!shouldOpen) {
+        return;
+      }
 
-    setActiveTrigger(trigger);
-  }, []);
+      // localStorageが使えない環境ならアンケートを開かない
+      if (!storePendingQuestionnaireTrigger(trigger)) {
+        return;
+      }
+
+      setActiveTrigger(trigger);
+    },
+    [disabled],
+  );
 
   function handleSubmitted() {
     storeLastReviewSubmittedAt(Temporal.Now.instant());
@@ -68,13 +77,13 @@ export function AppQuestionnaireProvider({
   return (
     <QuestionnaireContext
       value={{
-        isQuestionnaireOpen: activeTrigger !== null,
+        isQuestionnaireOpen: !disabled && activeTrigger !== null,
         requestQuestionnaire,
       }}
     >
       {children}
 
-      {activeTrigger !== null && (
+      {!disabled && activeTrigger !== null && (
         <QuestionnaireDialog
           trigger={activeTrigger}
           onSubmitted={handleSubmitted}
