@@ -1,7 +1,7 @@
 import { createApiClient, getDemoCart } from "@/shared/api";
 import { cartKey, getStatusMessage, isDemoMode } from "@/shared/config";
 import { v } from "@/shared/lib/valibot";
-import { queryOptions } from "@tanstack/react-query";
+import { QueryClient, queryOptions } from "@tanstack/react-query";
 import { Cart } from "../model/types";
 
 type FetchCartParams = {
@@ -36,6 +36,26 @@ export function fetchCartQueryOptions(storeId: string) {
   return queryOptions({
     queryKey: cartKey(storeId),
     queryFn: () => fetchCart({ storeId }),
-    staleTime: 0,
+    staleTime: isDemoMode() ? Infinity : 0,
   });
+}
+
+export async function prefetchCartQuery(
+  queryClient: QueryClient,
+  storeId: string,
+) {
+  const options = fetchCartQueryOptions(storeId);
+  await queryClient.prefetchQuery(options);
+
+  if (!isDemoMode()) {
+    return;
+  }
+
+  const cart = queryClient.getQueryData<Cart>(options.queryKey);
+  if (cart === undefined) {
+    return;
+  }
+
+  // 固定fixtureを、mutation後の新しいブラウザキャッシュより古い初期値としてhydrateする。
+  queryClient.setQueryData(options.queryKey, cart, { updatedAt: 0 });
 }

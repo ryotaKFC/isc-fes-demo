@@ -1,4 +1,4 @@
-import { fetchCartQueryOptions } from "@/entities/cart";
+import { prefetchCartQuery } from "@/entities/cart";
 import { createQueryClient } from "@/shared/api";
 import { HeadingCard } from "@/shared/ui/heading-card";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
@@ -10,7 +10,7 @@ type CheckoutViewProps = {
 
 export async function CheckoutView({ storeId }: CheckoutViewProps) {
   const queryClient = createQueryClient();
-  await queryClient.prefetchQuery(fetchCartQueryOptions(storeId));
+  await prefetchCartQuery(queryClient, storeId);
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>

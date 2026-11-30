@@ -4,8 +4,9 @@ import { PendingOrderItemRow } from "./pending-order-item-row";
 import { ActionButton } from "@/shared/ui/action-button";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateOrder } from "../api/update-order";
-import { orderDetailKeys, storeOrdersKey } from "@/shared/config";
+import { isDemoMode, orderDetailKeys, storeOrdersKey } from "@/shared/config";
 import { toast } from "@/shared/ui/toast";
+import { updateDemoOrderQueries } from "../model/update-demo-order-queries";
 
 type OrderCallConfirmDialogProps = {
   order: Order;
@@ -17,6 +18,15 @@ export function OrderCallConfirmDialog({ order }: OrderCallConfirmDialogProps) {
   const mutation = useMutation({
     mutationFn: updateOrder,
     onSuccess: async (updatedOrder) => {
+      if (isDemoMode()) {
+        await updateDemoOrderQueries({
+          previousStatus: order.status,
+          queryClient,
+          updatedOrder,
+        });
+        return;
+      }
+
       const pendingKey = storeOrdersKey(updatedOrder.storeId, [
         OrderStatus.Pending,
       ]);

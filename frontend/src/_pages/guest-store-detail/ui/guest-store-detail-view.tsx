@@ -13,7 +13,7 @@ import { storeMenusQueryOptions } from "@/entities/menu";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { AllergenBadge } from "@/entities/allergen";
 import { CartOperationProvider } from "../model/cart-operation-context";
-import { fetchCartQueryOptions } from "@/entities/cart";
+import { prefetchCartQuery } from "@/entities/cart";
 import { StoreDetailCartLayout } from "./store-detail-cart-layout";
 
 type GuestStoreDetailViewProps = {
@@ -27,7 +27,7 @@ export async function GuestStoreDetailView({
   const [store] = await Promise.all([
     queryClient.fetchQuery(storeDetailQueryOptions(storeId)),
     queryClient.prefetchQuery(storeMenusQueryOptions(storeId)),
-    queryClient.prefetchQuery(fetchCartQueryOptions(storeId)),
+    prefetchCartQuery(queryClient, storeId),
   ]);
 
   const mapImage = roomMapImages[store.room];

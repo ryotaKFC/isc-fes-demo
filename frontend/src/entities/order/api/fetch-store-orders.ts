@@ -43,10 +43,12 @@ export function storeOrdersQueryOptions(
   storeId: string,
   statuses?: OrderStatus[],
 ) {
+  const isDemo = isDemoMode();
+
   return queryOptions({
     queryFn: () => fetchStoreOrders({ storeId, statuses }),
     queryKey: storeOrdersKey(storeId, statuses),
-    staleTime: 10_000,
-    refetchInterval: 10_000,
+    staleTime: isDemo ? Infinity : 10_000,
+    refetchInterval: isDemo ? false : 10_000,
   });
 }
