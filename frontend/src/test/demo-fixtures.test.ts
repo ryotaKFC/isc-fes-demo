@@ -15,6 +15,7 @@ import {
   demoAccount,
   demoAllergens,
   demoCarts,
+  demoGuestOrders,
   demoMenus,
   demoMenuToppings,
   demoOrders,
@@ -300,6 +301,20 @@ describe("デモ用fixture", () => {
     expect(cancelledOrder.cancelledAt).toBe(cancelledOrder.updatedAt);
     expect(Date.parse(cancelledOrder.cancelledAt!)).toBeGreaterThan(
       Date.parse(cancelledOrder.createdAt),
+    );
+  });
+
+  it("固定ゲストのホームには進行中の注文が2件だけ表示される", () => {
+    expect(demoGuestOrders).toHaveLength(4);
+    expect(
+      demoGuestOrders.filter(
+        (order) =>
+          order.status === OrderStatus.Pending ||
+          order.status === OrderStatus.Ready,
+      ),
+    ).toHaveLength(2);
+    expect(demoGuestOrders.every((order) => demoOrders.includes(order))).toBe(
+      true,
     );
   });
 });

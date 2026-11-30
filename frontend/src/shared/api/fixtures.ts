@@ -143,6 +143,60 @@ const ipFactoryStore = createDemoStore({
   orderEnabled: false,
 });
 
+const fujiokaCafeStore = createDemoStore({
+  id: "d7282036-c010-4aea-9743-b614dc369246",
+  name: "藤岡喫茶店",
+  room: "603教室",
+  description: "タピオカとチュロスを販売します。セットで買えばすごくお得です。",
+  imageUrl: "/mock/fujioka-cafe/store.jpg",
+  allergens: demoAllergens,
+  congestionLevel: 3,
+  orderEnabled: true,
+});
+
+const paoDeFloraStore = createDemoStore({
+  id: "831631e5-8917-415e-953d-d84b075c692d",
+  name: "Pão de Flóra",
+  room: "607教室",
+  description:
+    "横浜市主催EXPO部と2T3クラスがコラボした、ふわふわのベビーカステラを楽しめる植物カフェです。",
+  imageUrl: "/mock/pao-de-flora/store.jpg",
+  allergens: demoAllergens.filter(
+    (allergen) => allergen.name === "卵" || allergen.name === "小麦",
+  ),
+  orderEnabled: true,
+});
+
+const toriOuzokuStore = createDemoStore({
+  id: "fcd4d585-4a3c-4f7f-87ac-9768489db671",
+  name: "鳥王族",
+  room: "602教室",
+  description: "居酒屋風の焼き鳥屋です。飲み物も販売しています。",
+  imageUrl: "/mock/tori-ouzoku/store.jpg",
+  allergens: demoAllergens.filter((allergen) => allergen.name === "小麦"),
+  orderEnabled: false,
+});
+
+const josCoffeeStore = createDemoStore({
+  id: "193dd11e-ae7f-478d-8ffc-9fef6f9a4f2e",
+  name: "JO’SCOFFE",
+  room: "606教室",
+  description:
+    "良縁の神社「秋桜神社」の開運祈祷とともに、コーヒーと出来たてのラスクを楽しめます。",
+  imageUrl: "/mock/jos-coffee/store.jpg",
+  allergens: demoAllergens,
+  orderEnabled: true,
+});
+
+const amechanNoodleStore = createDemoStore({
+  id: "90436d3b-3236-4b6a-92d6-84ae414f5552",
+  name: "あめちゃん製麵",
+  room: "601教室",
+  description: "香ばしい焼きそばと、ふわふわで甘いわたあめを楽しめるお店です。",
+  imageUrl: "/mock/amechan-noodle/store.jpg",
+  orderEnabled: true,
+});
+
 const iscExpoStore = createDemoStore({
   id: "cb8cf15f-4ed6-462d-9105-377050c233ce",
   name: "ISC EXPO部/横浜市",
@@ -239,6 +293,11 @@ export const demoStores: components["schemas"]["Store"][] = [
   dcCafeStore,
   donutStore,
   ipFactoryStore,
+  fujiokaCafeStore,
+  paoDeFloraStore,
+  toriOuzokuStore,
+  josCoffeeStore,
+  amechanNoodleStore,
   iscExpoStore,
   gameCenterStore,
   tapiocaStore,
@@ -432,6 +491,86 @@ export const demoMenus: components["schemas"]["Menu"][] = [
     description: "CTFの参加賞として選べるお菓子です。",
     unitPrice: 0,
     imageUrl: "/mock/ipfactory-ctf/menus/country-maam.jpg",
+  }),
+  createDemoMenu({
+    id: "00000000-0000-4000-8000-000000000229",
+    storeId: fujiokaCafeStore.id,
+    name: "チュロス（4本）",
+    description: "揚げたてで熱々のチュロスです。",
+    unitPrice: 150,
+    imageUrl: "/mock/fujioka-cafe/menus/churros-4.jpg",
+  }),
+  createDemoMenu({
+    id: "00000000-0000-4000-8000-000000000230",
+    storeId: fujiokaCafeStore.id,
+    name: "タピオカミルクティー",
+    description: "タピオカ入りのミルクティーです。",
+    unitPrice: 250,
+    imageUrl: "/mock/fujioka-cafe/menus/tapioca-milk-tea.jpg",
+  }),
+  createDemoMenu({
+    id: "00000000-0000-4000-8000-000000000231",
+    storeId: paoDeFloraStore.id,
+    name: "プレーン（3個入り）",
+    description: "ふんわりとした食感のプレーンベビーカステラです。",
+    unitPrice: 200,
+    imageUrl: "/mock/pao-de-flora/menus/plain-3.jpg",
+  }),
+  createDemoMenu({
+    id: "00000000-0000-4000-8000-000000000232",
+    storeId: paoDeFloraStore.id,
+    name: "きなこ×黒蜜（3個入り）",
+    description: "きなこと黒蜜を合わせた和風ベビーカステラです。",
+    unitPrice: 250,
+    imageUrl: "/mock/pao-de-flora/menus/kinako-kuromitsu-3.jpg",
+  }),
+  createDemoMenu({
+    id: "00000000-0000-4000-8000-000000000233",
+    storeId: toriOuzokuStore.id,
+    name: "もも3本 しお味",
+    description: "鶏ももの焼き鳥を塩味で楽しめる3本セットです。",
+    unitPrice: 300,
+    imageUrl: "/mock/tori-ouzoku/menus/chicken-salt-3.jpg",
+  }),
+  createDemoMenu({
+    id: "00000000-0000-4000-8000-000000000234",
+    storeId: toriOuzokuStore.id,
+    name: "もも3本 たれ味",
+    description: "鶏ももの焼き鳥をたれ味で楽しめる3本セットです。",
+    unitPrice: 300,
+    imageUrl: "/mock/tori-ouzoku/menus/chicken-sauce-3.jpg",
+  }),
+  createDemoMenu({
+    id: "00000000-0000-4000-8000-000000000235",
+    storeId: josCoffeeStore.id,
+    name: "ドリップコーヒー",
+    description: "香りを楽しめるドリップコーヒーです。",
+    unitPrice: 200,
+    imageUrl: "/mock/jos-coffee/menus/drip-coffee.jpg",
+  }),
+  createDemoMenu({
+    id: "00000000-0000-4000-8000-000000000236",
+    storeId: josCoffeeStore.id,
+    name: "コーヒー＋ラスクセット",
+    description: "ドリップコーヒーと出来たてラスクのセットです。",
+    unitPrice: 400,
+    imageUrl: "/mock/jos-coffee/menus/coffee-rusk-set.jpg",
+  }),
+  createDemoMenu({
+    id: "00000000-0000-4000-8000-000000000237",
+    storeId: amechanNoodleStore.id,
+    name: "わたあめ",
+    description: "ふわふわで甘い、定番のわたあめです。",
+    unitPrice: 200,
+    imageUrl: "/mock/amechan-noodle/menus/cotton-candy.jpg",
+  }),
+  createDemoMenu({
+    id: "00000000-0000-4000-8000-000000000238",
+    storeId: amechanNoodleStore.id,
+    name: "焼きそば",
+    description: "青のりが香るソース焼きそばです。",
+    unitPrice: 400,
+    imageUrl: "/mock/amechan-noodle/menus/yakisoba.jpg",
   }),
   createDemoMenu({
     id: "00000000-0000-4000-8000-000000000216",
@@ -731,3 +870,8 @@ export const demoOrders: components["schemas"]["Order"][] = [
     displayNumber: 4,
   }),
 ];
+
+// ゲスト向けAPIでは、固定ゲスト本人が注文した4件だけを返す。
+export const demoGuestOrders = demoOrders.filter(
+  (order) => order.storeId === pancakeStore.id,
+);

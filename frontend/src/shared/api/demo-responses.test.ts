@@ -3,10 +3,12 @@ import {
   buildDemoUpdatedCart,
   buildDemoUpdatedOrder,
   buildDemoUpdatedStore,
+  getDemoGuestOrders,
   getDemoOrders,
 } from "./demo-responses";
 import {
   demoAllergens,
+  demoGuestOrders,
   demoMenuToppings,
   demoMenus,
   demoOrders,
@@ -33,6 +35,15 @@ describe("demo responses", () => {
       demoOrders.filter(
         (candidate) =>
           candidate.storeId === order.storeId && candidate.status === "ready",
+      ),
+    );
+  });
+
+  it("ゲストには本人の注文だけを返す", () => {
+    expect(getDemoGuestOrders()).toEqual(demoGuestOrders);
+    expect(getDemoGuestOrders(["pending", "ready"])).toEqual(
+      demoGuestOrders.filter(
+        (order) => order.status === "pending" || order.status === "ready",
       ),
     );
   });

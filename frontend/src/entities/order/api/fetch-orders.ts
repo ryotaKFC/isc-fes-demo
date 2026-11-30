@@ -1,4 +1,4 @@
-import { createApiClient, getDemoOrders } from "@/shared/api";
+import { createApiClient, getDemoGuestOrders } from "@/shared/api";
 import { Order, OrderStatus } from "../model/types";
 import { getStatusMessage, isDemoMode, ordersKey } from "@/shared/config";
 import { v } from "@/shared/lib/valibot";
@@ -6,7 +6,7 @@ import { queryOptions } from "@tanstack/react-query";
 
 export async function fetchOrders(statuses?: OrderStatus[]): Promise<Order[]> {
   if (isDemoMode()) {
-    return v.parse(v.array(Order), getDemoOrders({ statuses }));
+    return v.parse(v.array(Order), getDemoGuestOrders(statuses));
   }
 
   const client = await createApiClient();
