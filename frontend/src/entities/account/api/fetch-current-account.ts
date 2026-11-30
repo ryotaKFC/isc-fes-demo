@@ -1,7 +1,8 @@
-import { createApiClient } from "@/shared/api";
+import { createApiClient, demoAccount } from "@/shared/api";
 import {
   currentAccountKey,
   getStatusMessage,
+  isDemoMode,
   ACCOUNT_SESSION_COOKIE_NAME,
   HTTP_STATUS,
 } from "@/shared/config";
@@ -13,11 +14,16 @@ type FetchCurrentAccountResult = Promise<Account | null>;
 
 /**
  * 現在のアカウント情報を取得するAPI
+ * デモモードでは固定Adminを返す
  * 未ログインであればnullを返す
  * SSRからの呼び出し && セッションクッキーがなければAPIを叩く前にnullを返す
  * @returns
  */
 export async function fetchCurrentAccount(): FetchCurrentAccountResult {
+  if (isDemoMode()) {
+    return v.parse(Account, demoAccount);
+  }
+
   // Session Cookieがそもそもなければ、APIを叩く前に未ログインと判定する
   const isServer = typeof window === "undefined";
   if (isServer) {
