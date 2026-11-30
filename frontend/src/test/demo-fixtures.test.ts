@@ -200,16 +200,12 @@ describe("デモ用fixture", () => {
     }
   });
 
-  it("初期注文は異なる店舗のpendingが2件で、明細・金額・日時が整合する", () => {
-    expect(demoOrders).toHaveLength(2);
-    expect(new Set(demoOrders.map((order) => order.storeId)).size).toBe(2);
+  it("全ステータスの注文があり、明細・金額・日時が整合する", () => {
+    expect(demoOrders).toHaveLength(4);
+    expect(new Set(demoOrders.map((order) => order.status))).toEqual(
+      new Set(Object.values(OrderStatus)),
+    );
     for (const order of demoOrders) {
-      expect(order.status).toBe(OrderStatus.Pending);
-      expect(order.version).toBe(1);
-      expect(order.readyAt).toBeNull();
-      expect(order.completedAt).toBeNull();
-      expect(order.cancelledAt).toBeNull();
-      expect(Date.parse(order.updatedAt)).toBe(Date.parse(order.createdAt));
       expect(demoStores).toContainEqual(
         expect.objectContaining({
           id: order.storeId,
@@ -252,5 +248,42 @@ describe("デモ用fixture", () => {
         ),
       );
     }
+
+    const pendingOrder = demoOrders.find(
+      (order) => order.status === OrderStatus.Pending,
+    )!;
+    expect(pendingOrder).toMatchObject({ version: 1, readyAt: null });
+    expect(pendingOrder.updatedAt).toBe(pendingOrder.createdAt);
+    expect(pendingOrder.completedAt).toBeNull();
+    expect(pendingOrder.cancelledAt).toBeNull();
+
+    const readyOrder = demoOrders.find(
+      (order) => order.status === OrderStatus.Ready,
+    )!;
+    expect(readyOrder).toMatchObject({ version: 2 });
+    expect(readyOrder.readyAt).toBe(readyOrder.updatedAt);
+    expect(Date.parse(readyOrder.readyAt!)).toBeGreaterThan(
+      Date.parse(readyOrder.createdAt),
+    );
+    expect(readyOrder.completedAt).toBeNull();
+    expect(readyOrder.cancelledAt).toBeNull();
+
+    const completedOrder = demoOrders.find(
+      (order) => order.status === OrderStatus.Completed,
+    )!;
+    expect(completedOrder).toMatchObject({ version: 3, cancelledAt: null });
+    expect(completedOrder.completedAt).toBe(completedOrder.updatedAt);
+    expect(Date.parse(completedOrder.completedAt!)).toBeGreaterThan(
+      Date.parse(completedOrder.readyAt!),
+    );
+
+    const cancelledOrder = demoOrders.find(
+      (order) => order.status === OrderStatus.Cancelled,
+    )!;
+    expect(cancelledOrder).toMatchObject({ version: 3, completedAt: null });
+    expect(cancelledOrder.cancelledAt).toBe(cancelledOrder.updatedAt);
+    expect(Date.parse(cancelledOrder.cancelledAt!)).toBeGreaterThanOrEqual(
+      Date.parse(cancelledOrder.readyAt!) + 15 * 60 * 1_000,
+    );
   });
 });
