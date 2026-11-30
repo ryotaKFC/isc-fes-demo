@@ -62,49 +62,51 @@ export function EventBanners({ initialDateTime }: EventBannersProps) {
   }, []);
 
   return (
-    <div className="no-scrollbar flex w-full flex-row gap-6 overflow-x-auto px-4 py-4">
-      {currentScheduledEvents.map((event, index) => {
-        const status = getEventStatus(event, currentDateTime);
-        const isStartingSoon = status === "startingSoon";
-        const isOngoing = status === "ongoing";
+    <div className="no-scrollbar w-full overflow-x-auto px-4 py-4">
+      <div className="flex w-max flex-row gap-6 lg:mx-auto">
+        {currentScheduledEvents.map((event, index) => {
+          const status = getEventStatus(event, currentDateTime);
+          const isStartingSoon = status === "startingSoon";
+          const isOngoing = status === "ongoing";
 
-        return (
-          <Link
-            ref={(element) => {
-              bannerRefs.current[index] = element;
-            }}
-            key={event.name}
-            href={eventsUrl(event.name)}
-            className="relative block w-60 shrink-0"
-          >
-            <AspectRatioImage
-              ratio={EVENT_IMAGE_ASPECT}
-              alt={`${event.name}のバナー画像`}
-              src={event.bannerSrc}
-              className="w-60"
-              sizes="240px"
-            />
+          return (
+            <Link
+              ref={(element) => {
+                bannerRefs.current[index] = element;
+              }}
+              key={event.name}
+              href={eventsUrl(event.name)}
+              className="relative block w-60 shrink-0"
+            >
+              <AspectRatioImage
+                ratio={EVENT_IMAGE_ASPECT}
+                alt={`${event.name}のバナー画像`}
+                src={event.bannerSrc}
+                className="w-60"
+                sizes="240px"
+              />
 
-            {isOngoing && (
-              <>
-                <span
-                  aria-hidden
-                  className="border-primary absolute inset-0 border-[0.3125rem]"
-                />
-                <DotText className="bg-primary text-secondary-foreground absolute right-0 bottom-0 rounded-sm px-2 py-1 text-lg">
-                  開催中
+              {isOngoing && (
+                <>
+                  <span
+                    aria-hidden
+                    className="border-primary absolute inset-0 border-[0.3125rem]"
+                  />
+                  <DotText className="bg-primary text-secondary-foreground absolute right-0 bottom-0 rounded-sm px-2 py-1 text-lg">
+                    開催中
+                  </DotText>
+                </>
+              )}
+
+              {isStartingSoon && (
+                <DotText className="bg-secondary text-secondary-foreground absolute right-0 bottom-0 rounded-sm px-2 py-1 text-lg">
+                  まもなく
                 </DotText>
-              </>
-            )}
-
-            {isStartingSoon && (
-              <DotText className="bg-secondary text-secondary-foreground absolute right-0 bottom-0 rounded-sm px-2 py-1 text-lg">
-                まもなく
-              </DotText>
-            )}
-          </Link>
-        );
-      })}
+              )}
+            </Link>
+          );
+        })}
+      </div>
     </div>
   );
 }
