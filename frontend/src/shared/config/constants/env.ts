@@ -16,6 +16,10 @@ export function isDemoMode() {
 }
 
 export function getApiBaseUrl() {
+  if (isDemoMode()) {
+    throw new Error("デモモードではNEXT_PUBLIC_API_BASE_URLを使用できません");
+  }
+
   return requireEnv(
     "NEXT_PUBLIC_API_BASE_URL",
     process.env.NEXT_PUBLIC_API_BASE_URL,

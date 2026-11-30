@@ -1,14 +1,10 @@
 "use client";
 
-import {
-  getApiBaseUrl,
-  orderDetailKeys,
-  ordersKey,
-  websocketOrdersUrl,
-} from "@/shared/config";
+import { orderDetailKeys, ordersKey } from "@/shared/config";
 import { v } from "@/shared/lib/valibot";
 import { QueryClient, useQueryClient } from "@tanstack/react-query";
 import useWebSocket from "react-use-websocket";
+import { getOrderEventsUrl } from "./get-order-events-url";
 import { Order, OrderStatus } from "./types";
 
 const orderNotificationSchema = v.variant("type", [
@@ -34,9 +30,7 @@ const closeCode = {
 
 export function useOrderEvents(enabled: boolean) {
   const queryClient = useQueryClient();
-
-  const url = new URL(websocketOrdersUrl(), getApiBaseUrl());
-  url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+  const url = getOrderEventsUrl(enabled);
 
   async function handleMessage(event: MessageEvent) {
     try {
@@ -64,7 +58,7 @@ export function useOrderEvents(enabled: boolean) {
   }
 
   const { readyState } = useWebSocket(
-    url.toString(),
+    url,
     {
       onMessage: handleMessage,
       shouldReconnect: (event) =>
@@ -79,7 +73,7 @@ export function useOrderEvents(enabled: boolean) {
         Math.min(1000 * 2 ** attempt, 30_000) + Math.random() * 10000,
       heartbeat: false,
     },
-    enabled,
+    url !== null,
   );
 
   return readyState;

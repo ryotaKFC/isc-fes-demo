@@ -1,7 +1,15 @@
-import { ACCOUNT_SESSION_COOKIE_NAME, loginUrl } from "@/shared/config";
+import {
+  ACCOUNT_SESSION_COOKIE_NAME,
+  isDemoMode,
+  loginUrl,
+} from "@/shared/config";
 import { NextRequest, NextResponse } from "next/server";
 
 export function proxy(request: NextRequest) {
+  if (isDemoMode()) {
+    return NextResponse.next();
+  }
+
   const hasAccountSession = request.cookies.has(ACCOUNT_SESSION_COOKIE_NAME);
 
   if (hasAccountSession) {

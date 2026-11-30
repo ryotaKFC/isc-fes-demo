@@ -6,16 +6,19 @@ import Link from "next/link";
 import {
   ACCOUNT_SESSION_COOKIE_NAME,
   homeUrl,
+  isDemoMode,
   storeListUrl,
 } from "@/shared/config";
 import { cookies } from "next/headers";
 import { GuestStoreCallLink } from "./guest-store-call-link";
 
 export async function GuestHeader() {
-  // 可用性やAPIコストを考えて、ここでは実APIを叩かずcookieの有無のみを見る
-  // セッションの検証はリダイレクト先で行う想定
+  // 通常モードでは可用性とAPIコストを優先してCookieの有無だけを見て、
+  // セッション自体は遷移先で検証する。デモモードには固定Adminがいる。
   const cookiesStore = await cookies();
-  const hasAccountSession = cookiesStore.has(ACCOUNT_SESSION_COOKIE_NAME);
+  const hasAccountSession =
+    isDemoMode() || cookiesStore.has(ACCOUNT_SESSION_COOKIE_NAME);
+
   return (
     <header className="bg-primary text-background flex flex-row items-center justify-between px-4 py-4 sm:px-6">
       <Link href={homeUrl()} className="flex flex-row gap-1">

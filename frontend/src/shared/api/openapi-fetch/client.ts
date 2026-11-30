@@ -2,11 +2,16 @@ import createOpenApiClient from "openapi-fetch";
 import type { paths } from "../schema";
 import {
   getApiBaseUrl,
+  isDemoMode,
   ACCOUNT_SESSION_COOKIE_NAME,
   GUEST_SESSION_COOKIE_NAME,
 } from "@/shared/config";
 
 export async function createApiClient() {
+  if (isDemoMode()) {
+    throw new Error("デモモードではAPIクライアントを作成できません");
+  }
+
   const isServer = typeof window === "undefined";
   return isServer ? createServerClient() : createClient();
 }
